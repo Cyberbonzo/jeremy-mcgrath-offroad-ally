@@ -66,17 +66,19 @@ The patcher locates translated functions by address and checks the expected inst
 | Start | Pause |
 | L3 while paused | Toggle Racing Line and store the setting in `line.cfg` |
 
-### Controller vibration (v0.2.0)
+### Controller vibration (v0.2.1)
 
 The local player gets two-motor feedback during a race. The heavy motor responds to suspension travel, wheel impacts and abrupt speed loss. The light motor adds texture on bumps and responds to pronounced tire slip. No extra controller mapping is required.
 
 The original vehicle files define force feedback limits even though the original game configuration disables the component. This port reads the active car's limits directly, including the impulse range (1–60), compression range (0.10–0.50), maximum pulse duration (0.75 seconds), motor percentages and tire slip range (0.80–1.00). The 15 vehicle definitions in the supported package share these settings. The mixer is new host code. It estimates slip from wheel rotation, tire radius and contact velocity, and combines suspension impulses with sudden speed loss to approximate collisions.
 
-Feedback defaults to **80%**. To change it, put one number from 0 to 100 in `rumble.cfg` next to `JMO.exe` and restart. Zero disables feedback. For example, `printf '55\n' > rumble.cfg` selects a softer setting. The setting applies to this game only.
+Version 0.2.1 boosts weak signals and holds short bumps and impacts a little longer. The output curve preserves silence at rest and caps both motors at your chosen intensity. The thresholds still come from the active vehicle.
+
+Feedback defaults to **80%**. To change it, put one number from 0 to 100 in `rumble.cfg` next to `JMO.exe` and restart. Zero disables feedback. On the ROG Ally, try 100 for the strongest response. For example, `printf '55\n' > rumble.cfg` selects a softer setting. The setting applies to this game only.
 
 The host sends XInput commands to slot 0. It stops them on pause, in menus, on focus loss and when vehicle data becomes invalid. A watchdog clears stale output if the frame callback stops running. If you use Steam Input, confirm that the per-game layout exposes an XInput controller with rumble enabled.
 
-To test the mixer from a Visual Studio developer shell, run `cl /nologo /EHsc /std:c++20 feedback-test.cpp` followed by `.\feedback-test.exe`. The test uses synthetic wheel states, requires no game and checks steady travel, compression, slip, flight, touchdown, sudden speed loss and invalid input. For in-game diagnostics, set `JMO_PERF=1` and look for `rumble` in `logs/guide.log`. A return status of zero indicates that XInput accepted the command. It cannot confirm the physical strength of the motors.
+To test the mixer from a Visual Studio developer shell, run `cl /nologo /EHsc /std:c++20 feedback-test.cpp` followed by `.\feedback-test.exe`. The test uses synthetic wheel states, requires no game and checks steady travel, compression, slip, flight, touchdown, sudden speed loss and invalid input. It also checks that the output increases monotonically and respects the intensity setting. For in-game diagnostics, set `JMO_PERF=1` and look for `rumble` in `logs/guide.log`. A return status of zero indicates that XInput accepted the command. It cannot confirm the physical strength of the motors.
 
 ### Save data
 

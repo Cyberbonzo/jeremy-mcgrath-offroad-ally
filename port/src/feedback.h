@@ -26,6 +26,11 @@ using Wheels=std::array<Wheel,4>;
 struct Output {float heavy=0,light=0,bump=0,slip=0,hit=0;int contacts=0;};
 inline float unit(float x){return std::clamp(x,0.f,1.f);}
 inline float scale(float x,float lo,float hi){return unit((x-lo)/(hi-lo));}
+// Small requests on handheld actuators often fall below their starting torque.
+// Compress the output range while preserving zero, full scale and user gain.
+inline float drive(float x,float gain){
+ return unit(gain)*std::sqrt(unit(x))*(.80f+.20f*unit(x));
+}
 struct Mixer {
  bool fresh=true;
  float age=0,major=0,life=0,light=0,road=0,vx=0,vy=0;
@@ -68,13 +73,13 @@ struct Mixer {
   float heavy=major*unit(1.f-age/std::max(life,.001f));
   if(impact>0){
    float force=std::lerp(lim.minMotor,lim.maxMotor,std::sqrt(impact));
-   if(force>=heavy){heavy=major=force;life=lim.duration*(.12f+.55f*std::sqrt(impact));age=0;}
+   if(force>=heavy){heavy=major=force;life=lim.duration*(.19f+.57f*std::sqrt(impact));age=0;}
   }
-  road=std::max(road-dt*3.7f,surface>0?.53f*std::lerp(lim.minMotor,lim.maxMotor,surface):0.f);
+  road=std::max(road-dt*2.95f,surface>0?.76f*std::lerp(lim.minMotor,lim.maxMotor,std::sqrt(surface)):0.f);
   float tire=skid>0?std::lerp(lim.minTire,lim.maxTire,skid):0.f;
-  light=std::max(light-dt*6.f,tire);
+  light=std::max(light-dt*4.75f,tire);
   out.heavy=std::max(heavy,road);
-  out.light=std::max(.58f*light,.42f*road);
+  out.light=std::max(.79f*light,.57f*road);
   return out;
  }
 };

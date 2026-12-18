@@ -3,6 +3,12 @@
 #include <cstdio>
 using namespace jmo_ff;
 int main(){
+ assert(drive(0,1)==0 && drive(1,1)==1 && drive(.75f,0)==0);
+ assert(drive(.15f,1)>.30f);
+ for(int i=0;i<100;i++){
+  auto a=drive(i*.01f,.8f);
+  assert(a<=.8f && a<=drive((i+1)*.01f,.8f));
+ }
  Limits L{1,60,.1f,.5f,.25f,1,.75f,.8f,1,0,1};
  Wheels w;
  for(auto& t:w)t={.7f,110,0,0,96,96,1,96,0};

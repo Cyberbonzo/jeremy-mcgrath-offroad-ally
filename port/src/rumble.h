@@ -31,7 +31,7 @@ class Rumble {
  }
  void output(jmo_ff::Output o){
   auto now=Clock::now();
-  auto motor=[&](float x){return WORD(std::lround(jmo_ff::unit(x*gain)*255)*257);};
+  auto motor=[&](float x){return WORD(std::lround(jmo_ff::drive(x,gain)*255)*257);};
   XINPUT_VIBRATION v{motor(o.heavy),motor(o.light)};
   std::lock_guard lock(guard);
   if(!v.wLeftMotorSpeed&&!v.wRightMotorSpeed){silence();return;}
