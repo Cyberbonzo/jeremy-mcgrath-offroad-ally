@@ -78,7 +78,7 @@ class Rumble {
   const auto manager=u(0x82516ad0);
   if(!ok(manager,0x1b4)){reset();return;}
   const auto car=u(manager+0x1b0); // slot array, independent of standings
-  if(!ok(car,0x4fac)||u(car)!=0x82003c28){reset();return;}
+  if(!ok(car,0x4fac)||!jmo_ff::vehicleClass(u(car))){reset();return;}
   auto a=car+0x4f80;
   jmo_ff::Limits lim{f(a),f(a+4),f(a+8),f(a+12),f(a+16),f(a+20),
                      f(a+24),f(a+28),f(a+32),f(a+36),f(a+40)};

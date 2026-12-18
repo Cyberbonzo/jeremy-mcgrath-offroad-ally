@@ -2,7 +2,17 @@
 #include <algorithm>
 #include <cmath>
 #include <array>
+#include <cstdint>
 namespace jmo_ff {
+// Five car classes in the supported XEX share the same wheel and feedback layout.
+// Reject other objects before reading the suspension or the tuning block.
+inline constexpr bool vehicleClass(std::uint32_t table){
+ switch(table){
+  case 0x82002358u: case 0x82002958u: case 0x820030f0u:
+  case 0x820036a0u: case 0x82003c28u: return true;
+  default: return false;
+ }
+}
 // Quantities read from the vehicle and wheel simulation, in the game's units.
 struct Limits {
  float minImpulse,maxImpulse,minCompression,maxCompression,minMotor,maxMotor,
