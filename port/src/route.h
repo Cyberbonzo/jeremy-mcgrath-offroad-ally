@@ -171,16 +171,18 @@ extern "C" void jmo_asset(const char* path){
   }
  }
 }
+#include "rumble.h"
 extern "C" void jmo_frame(const unsigned char* base){
  using namespace route;
  auto get=[&](uint32_t a){return __builtin_bswap32(*(const volatile uint32_t*)(base+a));};
  auto fl=[&](uint32_t a){return std::bit_cast<float>(get(a));};
  uint32_t ui=get(0x825139b0);
  auto ptr=[](uint32_t addr){return addr>=0x40000000 && addr<0x50000000;};
- if(!ptr(ui)||!ptr(get(ui+8))||get(ui+4)<24){paused=false;return;}
+ if(!ptr(ui)||!ptr(get(ui+8))||get(ui+4)<24){paused=false;rumble().reset();return;}
  auto active=[&](int id){auto p=get(get(ui+8)+4*id);return ptr(p)&&base[p+160]==1;};
  bool menu=active(11);
  controls(menu);
+ rumble().update(base,!menu&&(active(22)||active(23))&&!active(13));
  if(!menu&&!active(22)&&!active(23)){lane.reset();return;}
  if(menu&&!lane.vb)return;
  uint32_t g=get(0x825138d0);

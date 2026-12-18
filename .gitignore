@@ -24,3 +24,6 @@
 !/tuning.py
 !/unpack.py
 !/verify-mesh.py
+!/port/src/feedback.h
+!/port/src/rumble.h
+!/feedback-test.cpp

@@ -1,0 +1,35 @@
+#include "port/src/feedback.h"
+#include <cassert>
+#include <cstdio>
+using namespace jmo_ff;
+int main(){
+ Limits L{1,60,.1f,.5f,.25f,1,.75f,.8f,1,0,1};
+ Wheels w;
+ for(auto& t:w)t={.7f,110,0,0,96,96,1,96,0};
+ Mixer pad;
+ auto tick=[&]{return pad.mix(w,L,1.f/60);};
+ auto silent=[](Output o){return !o.heavy&&!o.light;};
+ for(int i=0;i<60;i++)assert(silent(tick()));
+ w[0].travel=.94f;
+ auto rough=tick();assert(rough.heavy>0&&rough.light>0);
+ for(int j=0;j<60;++j)tick();
+ assert(silent(tick()));
+ w[2].angular=0;
+ auto skid=tick();assert(skid.light>.5f && !skid.heavy);
+ for(auto& t:w)t.travel=t.load=0;
+ for(int j=0;j<60;++j)tick();
+ assert(silent(tick()));
+ w[1].travel=.5f;w[1].load=500;w[1].shock=18;
+ assert(tick().heavy>rough.heavy);
+ w[1].shock=0;
+ for(int i=0;i<60;i++)tick();
+ assert(silent(tick()));
+ for(auto& t:w)t.vx=10;
+ assert(tick().heavy==1);
+ assert(silent(pad.mix(w,L,.3f)));
+ assert(silent(tick()));
+ w[0].travel=NAN;
+ assert(silent(tick()));
+ assert(silent(pad.mix(w,{},.01f)));
+ puts("OK: steady, compression, skid, airborne, landing, impact, timeout, malformed data");
+}

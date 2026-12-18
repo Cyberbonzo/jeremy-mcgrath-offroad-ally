@@ -11,6 +11,7 @@ datafmt.py jogar.sh mesh.py patch.py routes.py saveguard.py stage.py
 test-road.py test-solid.py tuning.py unpack.py verify-mesh.py
 port/CMakeLists.txt port/JMO_manifest.toml port/src/JMO_hooks.cpp
 port/src/main.cpp port/src/route.h
+port/src/feedback.h port/src/rumble.h feedback-test.cpp
 """.split())
 files=set(git('ls-files','-z').decode().strip('\0').split('\0'))
 check(files==allowed, f'Unexpected or missing paths: {files^allowed}')
