@@ -1,0 +1,13 @@
+[project]
+name = "JMO"
+sdk_version = "0.15.0"
+game_root = "../game"
+hook_sources = ["src"]
+
+[entrypoint]
+file_path = "../game/default.xex"
+out_directory_path = "generated/default"
+includes = []
+
+[entrypoint.functions]
+0x82435E38 = { end = 0x8243655c }

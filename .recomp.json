@@ -1,0 +1,15 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Jeremy McGrath's Offroad",
+  "system": "Xbox 360",
+  "type": "recomp",
+  "project": "jeremy-mcgrath-offroad-ally",
+  "status": "playable",
+  "targets": ["Windows"],
+  "original": {"region":"World","serial":"584111DA"},
+  "toolchain": "ReXGlue 0.15.0",
+  "approach": "Local PowerPC to C++ recompilation with an x86-64 Windows host, Vulkan and per-course terrain geometry. Tested on Bazzite through Proton.",
+  "maintainers": [{"name":"Cyberbonzo","link":"https://github.com/Cyberbonzo"}],
+  "links": [{"label":"ReXGlue SDK","url":"https://github.com/rexglue/rexglue-sdk"}],
+  "notes": "Source kit only. Requires an original XBLA package. The seven Arcade courses were tested in short runs. Online play has not been tested."
+}
